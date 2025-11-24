@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-R">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dia da Consciência Negra</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        // Configuração do Tailwind para usar a fonte Inter e as cores personalizadas
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gold': {
+                            '300': '#FCD34D', // Um tom de dourado mais claro
+                            '400': '#FBBF24', // Dourado principal (âmbar-400)
+                            '500': '#D97706', // Um dourado mais escuro (âmbar-600)
+                        },
+                        'dark-bg': '#0a0a0a', // Fundo preto profundo
+                        'dark-card': '#1a1a1a', // Fundo do card (um pouco mais claro)
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* ANIMAÇÃO pulse-border REMOVIDA (não usada mais pelos cantos do Hero)
+        @keyframes pulse-border { ... } 
+        */
+
+        @keyframes background-pan {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ANIMAÇÃO sparkle REMOVIDA (não usada mais pelas estrelas)
+        @keyframes sparkle { ... }
+        */
+
+        @keyframes text-glow {
+            0%, 100% { text-shadow: 0 0 5px #FBBF24, 0 0 10px #FBBF24; }
+            50% { text-shadow: 0 0 10px #FCD34D, 0 0 20px #FCD34D; }
+        }
+
+        .tab-content {
+            display: none; /* Esconde todo o conteúdo da aba por padrão */
+        }
+        .tab-content.active {
+            display: block; /* Mostra o conteúdo da aba ativa */
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        .nav-link {
+            @apply px-5 py-2 text-sm md:text-base font-medium text-gray-400 rounded-full cursor-pointer transition-all duration-400 transform hover:scale-105 relative overflow-hidden;
+        }
+        .nav-link::before {
+            content: '';
+            @apply absolute inset-0 bg-gradient-to-r from-transparent via-gold-400/20 to-transparent opacity-0;
+            transition: all 0.4s ease-in-out;
+            transform: translateX(-100%);
+        }
+        .nav-link:hover::before {
+            transform: translateX(100%);
+            opacity: 1;
+        }
+        .nav-link:hover {
+            @apply text-gold-400 bg-dark-card shadow-lg shadow-gold-400/10;
+        }
+        
+        .nav-link.active {
+            @apply text-dark-bg bg-gold-400 font-bold; 
+        }
+        
+        /* CLASSES hero-border-tl e hero-border-br REMOVIDAS (não usadas mais)
+        .hero-border-tl { animation: pulse-border 3s infinite ease-in-out; }
+        .hero-border-br { animation: pulse-border 3s infinite ease-in-out reverse; }
+        */
+
+        .person-card, .about-card {
+            @apply bg-dark-card rounded-3xl shadow-lg overflow-hidden ring-1 ring-white/10 transition-all duration-500 transform relative;
+            @apply border-t-4 border-gold-400;
+            background-image: linear-gradient(45deg, #1a1a1a 0%, #0a0a0a 100%); /* Gradiente sutil */
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+        }
+        .person-card:hover, .about-card:hover {
+            @apply -translate-y-2 shadow-2xl shadow-gold-400/30 ring-1 ring-gold-400/70;
+            background-position: 100% 100%; /* Move o gradiente no hover */
+        }
+
+        .animated-gradient {
+            background-size: 200% 200%;
+            background-image: linear-gradient(to right, #FCD34D, #FBBF24, #D97706, #FBBF24, #FCD34D);
+            animation: background-pan 5s linear infinite;
+        }
+
+        /* CLASSE sparkle-icon REMOVIDA (não usada mais)
+        .sparkle-icon { ... }
+        */
+        
+        .hero-text-glow {
+            animation: text-glow 2.5s infinite ease-in-out;
+        }
+
+        body {
+            /* Fundo com gradiente sutil para mais profundidade */
+            background-color: #0a0a0a;
+            background-image: radial-gradient(ellipse at bottom, #1a1a1a 0%, #0a0a0a 70%);
+            background-attachment: fixed;
+        }
+
+        /* Animação de Scroll (Fade-in) */
+        .fade-in-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            will-change: opacity, transform;
+        }
+        .fade-in-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Efeito de Brilho no Mouse (JS) */
+        .person-card::before, .about-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 1.5rem; /* 24px (rounded-3xl) */
+            background: radial-gradient(
+                circle 300px at var(--mouse-x) var(--mouse-y),
+                rgba(251, 191, 36, 0.15), /* gold-400 com 15% de opacidade */
+                transparent 80%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease-out;
+            z-index: 0; 
+            pointer-events: none;
+        }
+        .person-card:hover::before, .about-card:hover::before {
+            opacity: 1; 
+        }
+        .card-content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ESTILOS DA GALERIA AUTOMÁTICA */
+        #gallery-main-image {
+            transition: opacity 0.5s ease-in-out; /* Transição mais suave */
+        }
+        #gallery-main-image.fading {
+            opacity: 0; /* Fade-out completo */
+        }
+        .gallery-thumbnail {
+            @apply rounded-lg border-2 border-transparent ring-2 ring-transparent;
+            @apply transition-all duration-300 transform;
+            opacity: 0.6;
+        }
+        .gallery-thumbnail.active {
+            @apply border-gold-400 ring-2 ring-gold-400;
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body class="text-gray-200 font-sans leading-relaxed">
+
+    <div class="min-h-screen w-full">
+
+        <header class="bg-dark-card/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-800 shadow-lg shadow-black/20">
+            <nav class="container mx-auto max-w-6xl px-4">
+                <div class="flex justify-between items-center h-20">
+                    <h1 class="text-xl md:text-3xl font-bold text-white tracking-tight transition-transform duration-300 hover:scale-105">
+                        Consciência <span class="text-gold-400">Negra</span>
+                    </h1>
+                    
+                    <div id="nav-tabs" class="flex space-x-1 md:space-x-4">
+                        <button id="nav-home" class="nav-link active" onclick="showTab('home')">
+                            Início
+                        </button>
+                        <button id="nav-mano-brown" class="nav-link" onclick="showTab('mano-brown')">
+                            Mano Brown
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main class="container mx-auto max-w-6xl p-4 md:p-8">
+
+            <section id="content-home" class="tab-content active">
+                <div id="hero-section" class="relative bg-dark-card rounded-3xl overflow-hidden p-8 md:p-16 my-8 border border-gray-800 ring-1 ring-white/10 fade-in-on-scroll">
+                    <div class="absolute inset-0 bg-black/50"></div>
+                    <div class="relative z-10 text-center">
+                        <h2 class="text-4xl md:text-6xl font-black text-white mb-4 leading-tight bg-clip-text text-transparent animated-gradient hero-text-glow">
+                            20 de Novembro
+                        </h2>
+                        <p class="text-2xl md:text-3xl font-light text-gold-400">
+                            Dia da Consciência Negra
+                        </p>
+                        <p class="mt-6 max-w-2xl mx-auto text-gray-300">
+                            Uma data de celebração, reflexão e luta pela igualdade racial e pelo reconhecimento da contribuição do povo negro na história e cultura do Brasil.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="about-card bg-dark-card p-8 border border-gray-800 ring-1 ring-white/10 fade-in-on-scroll">
+                    <div class="card-content-wrapper">
+                        <h3 class="text-3xl font-bold text-gold-400 mb-4 flex items-center">
+                            Sobre a Data
+                        </h3>
+                        <div class="space-y-4 text-gray-300">
+                            <p>
+                                O Dia Nacional de Zumbi e da Consciência Negra, celebrado em 20 de novembro, foi instituído oficialmente pela Lei nº 12.519, de 2011. A data faz referência à morte de Zumbi, o último líder do Quilombo dos Palmares, em 1695.
+                            </p>
+                            <p>
+                                Zumbi dos Palmares é um símbolo de resistência e luta contra a escravidão. Ele liderou o maior quilombo do período colonial, que se tornou um refúgio para escravizados fugitivos.
+                            </p>
+                            <p>
+                                Mais do que uma simples homenagem, o 20 de Novembro é um momento crucial para a reflexão sobre o racismo estrutural, as desigualdades sociais e a importância de políticas afirmativas. É um dia para celebrar a cultura afro-brasileira e reafirmar o compromisso com uma sociedade antirracista.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-mano-brown" class="tab-content">
+                
+                <div class="person-card relative overflow-hidden mb-8 fade-in-on-scroll">
+                    <div class="card-content-wrapper">
+                        
+                        <img id="gallery-main-image" 
+                             src="https://rollingstone.com.br/wp-content/uploads/mano_brown_vaicinacao_vacina_pandemia_shows_racionais_mcs.jpg" 
+                             alt="Mano Brown" 
+                             class="w-full h-64 md:h-80 object-cover opacity-80" 
+                             onerror="this.style.opacity='0.3'">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-dark-bg/70 to-transparent"></div>
+                        
+                        <div class="absolute bottom-0 left-0 p-8 md:p-12 w-full">
+                            <h2 class="text-4xl md:text-6xl font-black text-white mb-2 hero-text-glow">Mano Brown</h2>
+                            <p class="text-2xl md:text-3xl font-light text-gold-400">
+                                A Voz da Periferia
+                            </p>
+
+                            <div id="gallery-thumbnails" class="mt-6 flex space-x-3">
+                                <img src="https://rollingstone.com.br/wp-content/uploads/mano_brown_vaicinacao_vacina_pandemia_shows_racionais_mcs.jpg" 
+                                     data-src="https://rollingstone.com.br/wp-content/uploads/mano_brown_vaicinacao_vacina_pandemia_shows_racionais_mcs.jpg"
+                                     alt="Miniatura 1" 
+                                     class="gallery-thumbnail active w-20 h-16 object-cover">
+                                <img src="https://rollingstone.com.br/wp-content/uploads/mano_brown_foto_pedro_dimitrow__divulgacao.jpg" 
+                                     data-src="https://rollingstone.com.br/wp-content/uploads/mano_brown_foto_pedro_dimitrow__divulgacao.jpg"
+                                     alt="Miniatura 2" 
+                                     class="gallery-thumbnail w-20 h-16 object-cover">
+                                <img src="https://portalrapmais.com/wp-content/uploads/2019/09/mano-brown-2.jpg" 
+                                     data-src="https://portalrapmais.com/wp-content/uploads/2019/09/mano-brown-2.jpg"
+                                     alt="Miniatura 3" 
+                                     class="gallery-thumbnail w-20 h-16 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-card bg-dark-card p-8 border border-gray-800 ring-1 ring-white/10 mb-6 fade-in-on-scroll">
+                    <div class="card-content-wrapper">
+                        <h3 class="text-3xl font-bold text-gold-400 mb-4 flex items-center">
+                            O Cronista do Asfalto
+                        </h3>
+                        <div class="space-y-4 text-gray-300">
+                            <p>
+                                Pedro Paulo Soares Pereira, conhecido como Mano Brown, é mais do que um rapper; ele é um dos maiores cronistas sociais da história do Brasil. Nascido e criado no Capão Redondo, periferia de São Paulo, ele se tornou a voz de milhões de brasileiros que vivem à margem da sociedade.
+                            </p>
+                            <p>
+                                Fundador e líder dos Racionais MC's, Mano Brown transformou o rap nacional em uma ferramenta de denúncia, resistência e conscientização. Suas letras são um retrato fiel e implacável da realidade das favelas, abordando o racismo, a violência policial, a desigualdade social e a esperança.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="about-card bg-dark-card p-8 border border-gray-800 ring-1 ring-white/10 fade-in-on-scroll">
+                        <div class="card-content-wrapper">
+                            <h3 class="text-2xl font-bold text-gold-400 mb-3">Racionais MC's</h3>
+                            <p class="text-gray-300">
+                                Junto com Ice Blue, Edi Rock e KL Jay, Mano Brown fundou os Racionais MC's em 1988. Álbuns como "Sobrevivendo no Inferno" (1997) são considerados marcos culturais, sendo até mesmo incluídos em listas de leitura de vestibulares, como o da Unicamp.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="about-card bg-dark-card p-8 border border-gray-800 ring-1 ring-white/10 fade-in-on-scroll">
+                        <div class="card-content-wrapper">
+                            <h3 class="text-2xl font-bold text-gold-400 mb-3">Impacto e Ativismo</h3>
+                            <p class="text-gray-300">
+                                A contribuição de Brown vai além da música. Ele deu voz e autoestima à periferia, pautou o debate racial no Brasil e influenciou gerações de artistas, pensadores e ativistas. Seu trabalho é um pilar na luta pela Consciência Negra no país.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script>
+        // --- 1. Sistema de Abas (Tabs) ---
+        const navTabs = document.getElementById('nav-tabs');
+        const navLinks = navTabs.querySelectorAll('.nav-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function showTab(tabId) {
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            const contentToShow = document.getElementById('content-' + tabId);
+            if (contentToShow) {
+                contentToShow.classList.add('active');
+            }
+
+            const navLinkToActivate = document.getElementById('nav-' + tabId);
+            if (navLinkToActivate) {
+                navLinkToActivate.classList.add('active');
+            }
+        }
+
+        // --- 2. Animação de Scroll (Intersection Observer) ---
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, {
+            threshold: 0.1 
+        });
+
+        const targetsToObserve = document.querySelectorAll('.fade-in-on-scroll');
+        targetsToObserve.forEach(target => {
+            scrollObserver.observe(target);
+        });
+
+        
+        // --- 3. Efeito de Brilho no Mouse ---
+        const interactiveCards = document.querySelectorAll('.person-card, .about-card');
+        interactiveCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // --------------------------------------------------
+        // SCRIPT DA GALERIA AUTOMÁTICA
+        // --------------------------------------------------
+        function setupGallery() {
+            const mainImage = document.getElementById('gallery-main-image');
+            const thumbnails = document.querySelectorAll('.gallery-thumbnail');
+
+            if (!mainImage || thumbnails.length === 0) {
+                return;
+            }
+
+            let currentIndex = 0;
+            const slideDuration = 3000; // 3 segundos por slide
+
+            // Inicia o slideshow
+            setInterval(() => {
+                // Remove 'active' do thumbnail atual
+                if (thumbnails[currentIndex]) {
+                    thumbnails[currentIndex].classList.remove('active');
+                }
+
+                // Determina o próximo índice
+                const nextIndex = (currentIndex + 1) % thumbnails.length;
+                const nextThumb = thumbnails[nextIndex];
+                
+                if (!nextThumb) return; // Segurança
+                
+                const newSrc = nextThumb.dataset.src;
+
+                // Adiciona 'active' ao próximo thumbnail
+                nextThumb.classList.add('active');
+
+                // Aplica o fade-out na imagem principal
+                mainImage.classList.add('fading');
+
+                // Espera o fade-out (metade da transição) e troca a imagem
+                setTimeout(() => {
+                    mainImage.src = newSrc;
+                    mainImage.onerror = () => { 
+                        // Fallback em caso de erro ao carregar a imagem
+                        mainImage.src = nextThumb.src; 
+                    };
+                    // Remove a classe 'fading' para iniciar o fade-in
+                    mainImage.classList.remove('fading');
+                }, 300); // Tempo baseado na transição CSS (0.5s)
+
+                // Atualiza o índice atual
+                currentIndex = nextIndex;
+
+            }, slideDuration);
+        }
+
+
+        // Garante que a aba 'home' esteja ativa ao carregar
+        // e configura a galeria
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('home');
+            setupGallery();
+        });
+    </script>
+
+</body>
+</html>
